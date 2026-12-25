@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>World Tour</title>
+<style>
+  @font-face { font-family:"Jost Variable"; src:url(data:font/woff2;base64,%FONT%) format("woff2"); font-weight:100 900; }
+  @font-face { font-family:"Gloock"; src:url(data:font/woff2;base64,%DISPLAY%) format("woff2"); }
+  @property --ink { syntax:"<color>"; inherits:true; initial-value:#a5406e }
+  :root { transition:--ink 1.2s .3s; --display:"Gloock",Georgia,serif; --ink:#a5406e; --pad:clamp(20px,2.3vw,40px); }
+  * { box-sizing:border-box; margin:0 }
+  html,body { height:100%; overflow:hidden; background:#fffaf8; color:var(--ink); font:400 17px/1.45 "Jost Variable",Arial,sans-serif; -webkit-font-smoothing:antialiased }
+  button { font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer }
+  button:focus-visible { outline:2px solid var(--ink); outline-offset:3px }
+  #stage { position:fixed; inset:0; width:100%; height:100%; display:block; cursor:grab; touch-action:pan-y } #stage.drag { cursor:grabbing }
+  header,.info,.controls,.upnext,.tag { opacity:0 } .ready header,.ready .info,.ready .controls,.ready .upnext { opacity:1; transition:opacity .8s }
+  header { position:fixed; inset:0 0 auto; padding:24px var(--pad); display:grid; grid-template-columns:1fr auto 1fr; align-items:center; pointer-events:none }
+  .mark { font-weight:500; font-size:23px; line-height:1; letter-spacing:-.01em }
+  .links { display:flex; gap:30px; list-style:none; padding:0; font-size:15px; font-weight:500; color:var(--ink) }
+  .glass { background:linear-gradient(160deg,rgba(255,255,255,.42),rgba(255,255,255,.10) 55%,rgba(255,255,255,.24)); border:1px solid rgba(255,255,255,.85); -webkit-backdrop-filter:blur(12px) saturate(1.5); backdrop-filter:blur(12px) saturate(1.5); box-shadow:inset 0 1px 1px rgba(255,255,255,.9),inset 0 -6px 12px rgba(255,255,255,.18),0 8px 22px color-mix(in srgb,var(--ink) 16%,transparent) }
+  .pill { justify-self:end; color:var(--ink); font-weight:500; font-size:16px; line-height:1; padding:13px 22px; border-radius:99px }
+  .info { position:fixed; left:var(--pad); bottom:32px; width:min(330px,80vw); pointer-events:none }
+  .info>*,#upnext { display:grid } .info>*>span,#upnext>span { grid-area:1/1 }
+  #country { font-size:14px; font-weight:600; color:var(--ink) }
+  #name { font-size:clamp(40px,4.4vw,64px); line-height:1.08; font-weight:500; letter-spacing:-.025em; margin:2px 0 10px; white-space:nowrap }
+  #line { color:var(--ink); text-wrap:pretty; min-height:3em; align-items:start }
+  .tag { position:fixed; translate:-50% 0; transform-origin:50% 0; text-align:center; white-space:nowrap; pointer-events:none; font-weight:400; font-size:16px; line-height:1.2; color:color-mix(in srgb,var(--ink) 80%,white) }
+  .tag small { display:block; margin-top:1px; font:400 13px/1.25 "Jost Variable",Arial,sans-serif }
+  .tag b { font-weight:400 }
+  .controls { position:fixed; bottom:32px; left:50%; translate:-50% 0; display:flex; align-items:center; gap:16px }
+  .round { width:48px; height:48px; border-radius:50%; display:grid; place-items:center; transition:transform .35s cubic-bezier(.2,.9,.3,1),background .2s }
+  .round:hover { background:rgba(255,255,255,.5); transform:scale(1.07) } .round:active { transform:scale(.95) }
+  svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round }
+  #dots { display:flex } #dots button { padding:18px 4px } #dots button::before { content:none }
+  #dots i { display:none } #dots button { position:relative; width:16px; height:44px; transition:width .6s cubic-bezier(.2,.9,.3,1) }
+  #dots button::after { content:""; position:absolute; inset:18px 4px; border-radius:9px; background:color-mix(in srgb,var(--ink) 30%,transparent) }
+  #dots button[aria-current=true] { width:52px } #dots button[aria-current=true] i { display:block; position:absolute; inset:18px 4px; border-radius:9px; background:var(--ink); transform-origin:left; z-index:1 }
+  #count { font-size:14px; font-weight:500; color:var(--ink); font-variant-numeric:tabular-nums; min-width:34px }
+  #play { width:40px; height:40px; border-radius:50%; display:grid; place-items:center } #play svg { width:14px; height:14px; fill:currentColor; stroke:none } #play .b { display:none } #play.off .a { display:none } #play.off .b { display:block }
+  .upnext { position:fixed; right:var(--pad); bottom:32px; text-align:right; font-size:14px; color:var(--ink); line-height:1.35 }
+  #upnext { font-weight:500; font-size:24px; line-height:1.2; letter-spacing:-.01em; color:var(--ink) }
+  @media (max-aspect-ratio:9/10),(max-width:820px) {
+    .links,.upnext,#count { display:none } header { grid-template-columns:1fr auto; padding-top:18px } .pill { padding:11px 16px; font-size:14px }
+    .info { bottom:92px } #name { font-size:36px; margin:0 0 4px } #line { font-size:15px; line-height:1.4 } .controls { bottom:22px; width:calc(100% - 2*var(--pad)); justify-content:center; gap:10px } .controls #prev { margin-right:auto } .controls #next { margin-left:auto }
+    .tag { font-size:13px } .tag small { font-size:12px; margin-top:0 }
+  }
+</style>
+</head>
+<body>
+<canvas id="stage" aria-hidden="true"></canvas>
+<header>
+  <span class="mark">World Tour</span>
+  <ul class="links"><li>Destinations</li><li>Journeys</li><li>Journal</li></ul>
+  <span class="pill glass">Plan a trip</span>
+</header>
+<div class="tag"><b></b><small></small></div><div class="tag"><b></b><small></small></div><div class="tag"><b></b><small></small></div>
+<section class="info" aria-live="polite"><p id="country"><span></span></p><h1 id="name"><span></span></h1><p id="line"><span></span></p></section>
+<div class="controls">
+  <button class="round glass" id="prev" aria-label="Previous destination"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div id="dots"></div><span id="count"></span>
+  <button class="glass" id="play" aria-label="Pause"><svg viewBox="0 0 16 16"><path class="a" d="M3 2h3.5v12H3zM9.500 2H13v12H9.500z"/><path class="b" d="M4 2l10 6-10 6z"/></svg></button>
+  <button class="round glass" id="next" aria-label="Next destination"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+</div>
+<button class="upnext">Up next<strong id="upnext"><span></span></strong></button>
+<script src="assets/images.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

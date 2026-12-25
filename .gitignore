@@ -1,0 +1,4 @@
+node_modules/
+package-lock.json
+# full-size original pictures (the page uses small copies in assets/images.js)
+/*.png
