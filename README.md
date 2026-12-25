@@ -2,7 +2,7 @@
 
 A full-window animated slider: 5 cities, 3 famous places each. The city breaks into tiles, the next one builds itself, and the places fly around it.
 
-**Live demo:** _add your link here_
+**Live demo:** https://lohithadamisetti123.github.io/City-Miniatures/
 
 ![World Tour preview](preview.jpg)
 
